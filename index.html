@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Strecke">
+<title>Streckenliste</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#2f5d3a">
+<style>
+:root{--bg:#f4f2ea;--card:#fff;--tx:#1d2a1f;--mut:#667366;--ac:#2f5d3a;--acx:#fff;--bd:#dcd8c8;--bad:#b03a3a;--ok:#2f6d3a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a15;--card:#1d261f;--tx:#e9eee7;--mut:#9aa89b;--ac:#6fae7c;--acx:#10170f;--bd:#2d392f;--bad:#e07a7a;--ok:#7cc48a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141a15;--card:#1d261f;--tx:#e9eee7;--mut:#9aa89b;--ac:#6fae7c;--acx:#10170f;--bd:#2d392f;--bad:#e07a7a;--ok:#7cc48a;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px 110px}
+h1{font-size:22px;margin:4px 0 2px}#sj{font:inherit;font-size:16px;font-weight:500;color:var(--mut);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:2px 6px;vertical-align:middle}
+#tot{color:var(--mut);font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.tabs{display:flex;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:3px;margin:14px 0}
+.tabs button{flex:1;border:0;background:none;color:var(--mut);padding:9px;border-radius:9px;font:inherit;font-weight:600}
+.tabs button.on{background:var(--ac);color:var(--acx)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:6px 12px;margin-bottom:12px}
+.card h3{margin:10px 0 2px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.row{display:grid;grid-template-columns:1fr 44px 64px 52px;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--bd)}
+.row.hd{border:0;color:var(--mut);font-size:12px;padding:2px 0}
+.row .ist{font-size:20px;font-weight:700;text-align:center}
+.row small{display:block;color:var(--mut);font-size:12px}
+.row input{width:100%;font-size:16px;text-align:center;padding:7px 4px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+.df{text-align:right;font-weight:700;color:var(--mut)}.df.pos{color:var(--bad)}.df.ok{color:var(--ok)}
+.it{display:flex;gap:12px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:11px 12px;margin-bottom:8px;cursor:pointer}
+.it .dt{font-weight:700;min-width:84px}
+.it .bd span,.it .bd em{display:block;color:var(--mut);font-size:14px;font-style:normal}
+.empty{color:var(--mut);text-align:center;padding:30px 0}
+.foot{color:var(--mut);font-size:12px;text-align:center;margin-top:18px}
+button.ghost,button.pri{font:inherit;font-weight:600;border-radius:10px;padding:10px 14px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+button.pri{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;border:0;background:var(--ac);color:var(--acx);font-size:32px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.ov[hidden]{display:none}
+.sheet{background:var(--bg);width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto}
+.sheet h2{margin:0 0 8px;font-size:18px}
+.sheet label{display:block;font-size:13px;color:var(--mut);margin-top:10px}
+.sheet input,.sheet select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:140px;overflow:auto}.chip{font:inherit;font-size:14px;padding:6px 11px;border-radius:16px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btns{display:flex;gap:8px;margin-top:16px}.btns .pri{flex:1}
+.btns [hidden]{display:none}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:var(--tx);color:var(--bg);padding:9px 14px;border-radius:20px;font-size:14px;z-index:9}
+#toast[hidden]{display:none}
+</style></head><body>
+<div class="wrap">
+  <div class="top"><div><h1>Streckenliste <select id="sj" aria-label="Jagdjahr"></select></h1><div id="tot"></div></div><button class="ghost" id="exp">Export CSV</button></div>
+  <div class="card" id="hint" style="padding:10px 12px;margin-top:12px" hidden>Zuerst in Safari auf <b>Teilen</b> und <b>Zum Home-Bildschirm</b> tippen. Dann die App über das neue Symbol öffnen und erst dort Daten eintragen oder wiederherstellen.</div>
+  <nav class="tabs"><button data-t="u" class="on">Übersicht</button><button data-t="l">Liste</button></nav>
+  <main id="main"></main>
+  <div class="card" style="padding:6px 12px 12px;margin-top:12px"><h3>Datensicherung</h3>
+    <p id="bi" style="margin:4px 0 10px;font-size:14px;color:var(--mut)"></p>
+    <div class="two"><button class="ghost" id="bs">Sichern</button><button class="ghost" id="br">Wiederherstellen</button></div>
+    <input type="file" id="bf" accept=".json,application/json" hidden></div>
+  <p class="foot" id="st"></p>
+</div>
+<button class="fab" id="add" aria-label="Neuer Eintrag">+</button>
+<div id="toast" hidden></div>
+<div class="ov" id="ov" hidden><div class="sheet">
+  <h2 id="sh"></h2>
+  <label>Datum<input type="date" id="fd"></label>
+  <label>Todesursache<select id="fc"><option>erlegt</option><option>Fallwild</option><option>Unfall</option></select></label>
+  <label>Wildart<select id="fk"></select></label>
+  <div class="two"><label>Anzahl<input id="fn" type="number" min="1" value="1" inputmode="numeric"></label><label>Gewicht (kg)<input id="fw" inputmode="decimal" placeholder="optional"></label></div>
+  <label>Ort / Bemerkung<input id="fo" type="text" autocomplete="off" placeholder="Neuen Ort einfach eintippen"></label><div id="orte" class="chips"></div>
+  <div class="btns"><button class="ghost" id="del" hidden>Löschen</button><button class="ghost" id="cx">Abbrechen</button><button class="pri" id="ok">Speichern</button></div>
+</div></div>
+<div class="ov" id="bo" hidden><div class="sheet">
+  <h2>Sicherung wiederherstellen</h2>
+  <div id="bt"></div>
+  <div class="btns" style="flex-direction:column">
+    <button class="pri" id="bm">Fehlende Einträge ergänzen</button>
+    <button class="ghost" id="bx">Alles auf Stand der Sicherung setzen</button>
+    <button class="ghost" id="bc">Abbrechen</button></div>
+</div></div>
+<script>
+const $=s=>document.querySelector(s);
+const K=[['bock','Böcke','Rehwild'],['geiss','Geißen','Rehwild'],['kitz_m','Kitze männlich','Rehwild'],['kitz_w','Kitze weiblich','Rehwild'],['keiler','Keiler','Schwarzwild'],['ueb_m','Überläufer männlich','Schwarzwild'],['fri_m','Frischlinge männlich','Schwarzwild'],['bache','Bachen','Schwarzwild'],['ueb_w','Überläufer weiblich','Schwarzwild'],['fri_w','Frischlinge weiblich','Schwarzwild'],['fuchs','Fuchs','Sonstiges Wild'],['dachs','Dachs','Sonstiges Wild'],['gans','Enten / Gänse','Sonstiges Wild'],['waschbaer','Waschbär','Sonstiges Wild']];
+const KN=Object.fromEntries(K.map(a=>[a[0],a[1]]));
+const R=[['bock','Böcke',['bock']],['geiss','Geißen',['geiss']],['kitz','Kitze',['kitz_m','kitz_w']],['keiler','Keiler',['keiler']],['ueb_m','Überläufer männl.',['ueb_m']],['fri_m','Frischlinge männl.',['fri_m']],['bache','Bachen',['bache']],['ueb_w','Überläufer weibl.',['ueb_w']],['fri_w','Frischlinge weibl.',['fri_w']],['fuchs','Fuchs',['fuchs']],['dachs','Dachs',['dachs']],['gans','Enten / Gänse',['gans']],['waschbaer','Waschbär',['waschbaer']]];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fd=d=>d.split('-').reverse().join('.');
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const norm=d=>{d=d?JSON.parse(JSON.stringify(d)):{};return{items:Array.isArray(d.items)?d.items:[],soll:d.soll||{}}};
+let S={items:[],soll:{}},col=null,Y=['2026-27'],cy='2026-27',mode='local',tab='u',eid=null,tmr,O=[],oedit=false;
+const wa=cs=>{const w=S.items.filter(x=>cs.includes(x.k)&&x.c==='erlegt'&&x.w>0).map(x=>+x.w);return w.length?'Ø '+(w.reduce((a,b)=>a+b,0)/w.length).toFixed(1).replace('.',',')+' kg':''};
+const fw=cs=>{const n=S.items.filter(x=>cs.includes(x.k)&&x.c!=='erlegt').reduce((a,x)=>a+(+x.n||1),0);return n?'Fallwild/Unfall: '+n:''};
+const info=cs=>[wa(cs),fw(cs)].filter(Boolean).join(' · ');
+const gavg=g=>{const ks=K.filter(a=>a[2]===g).map(a=>a[0]),t=[ist(ks)+' Stück',info(ks)].filter(Boolean).join(' · ');return ' <span style="text-transform:none;letter-spacing:0">· '+t+'</span>'};
+async function saveO(){try{if(col)await col.doc('strecke-orte').set({list:O});else localStorage.setItem('strecke-orte',JSON.stringify(O))}catch(e){toast('Speichern fehlgeschlagen')}}
+function drawO(){
+  const c={};S.items.forEach(i=>{if(i.o)c[i.o]=(c[i.o]||0)+1});
+  const l=[...O].sort((a,b)=>(c[b]||0)-(c[a]||0)||a.localeCompare(b,'de'));
+  $('#orte').innerHTML=l.map(o=>`<button type="button" class="chip" data-o="${esc(o)}">${esc(o)}${oedit?' ×':''}</button>`).join('')+(l.length?`<button type="button" class="chip" data-e="1" style="border-style:dashed">${oedit?'Fertig':'Liste bearbeiten'}</button>`:'');
+}
+const dk=y=>'strecke-'+y,lk=y=>y==='2026-27'?'strecke-26-27':'strecke-'+y,label=y=>y.replace('-','/');
+const seasonOf=d=>{const [a,m]=d.split('-').map(Number),s=m>=4?a:a-1;return s+'-'+String(s+1).slice(2)};
+const range=y=>{const s=+y.slice(0,4);return [s+'-04-01',(s+1)+'-03-31']};
+async function ld(y){
+  if(col){const sn=await col.doc(dk(y)).get();return sn.exists?norm(sn.data()):norm()}
+  try{return norm(JSON.parse(localStorage.getItem(lk(y))))}catch(e){return norm()}
+}
+async function newY(){
+  const ns=+Y[Y.length-1].slice(0,4)+1,y=ns+'-'+String(ns+1).slice(2);
+  Y=[...Y,y].sort();cy=y;S={items:[],soll:{...S.soll}};
+  try{if(col){await col.doc(dk(y)).set(S);await col.doc('strecke-index').set({years:Y})}else{localStorage.setItem(lk(y),JSON.stringify(S));localStorage.setItem('strecke-index',JSON.stringify(Y))}}catch(e){toast('Speichern fehlgeschlagen')}
+  tab='u';render();toast('Jagdjahr '+label(y)+' angelegt');
+}
+$('#sj').onchange=async e=>{const y=e.target.value;try{S=await ld(y);cy=y}catch(err){toast('Laden fehlgeschlagen')}render()};
+
+$('#fk').innerHTML='<option value="" disabled>Bitte wählen</option>'+['Rehwild','Schwarzwild','Sonstiges Wild'].map(g=>`<optgroup label="${g}">`+K.filter(a=>a[2]===g).map(a=>`<option value="${a[0]}">${a[1]}</option>`).join('')+'</optgroup>').join('');
+
+function ist(c){return S.items.filter(x=>c.includes(x.k)).reduce((a,x)=>a+(+x.n||1),0)}
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;setTimeout(()=>e.hidden=true,2500)}
+
+function render(){
+  const W=S.items.filter(x=>!['fuchs','dachs','gans','waschbaer'].includes(x.k)),tot=W.reduce((a,x)=>a+(+x.n||1),0),er=W.filter(x=>x.c==='erlegt').reduce((a,x)=>a+(+x.n||1),0);
+  $('#tot').textContent=`Gesamt ${tot} · erlegt ${er} · Fallwild/Unfall ${tot-er}`;
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  $('#sj').innerHTML=Y.map(y=>`<option value="${y}"${y===cy?' selected':''}>${label(y)}</option>`).join('');
+  $('#main').innerHTML=tab==='u'?over():lst();
+  $('#st').textContent=mode==='cloud'?'Gespeichert in deinem Konto (privat).':'Nur auf diesem Gerät gespeichert. Regelmäßig sichern.';
+}
+function over(){
+  let h='';
+  R.forEach(([k,l,c],i)=>{
+    if(i===0||i===3||i===9){h+=(i?'</div>':'')+`<div class="card"><h3>${i===0?'Rehwild':i===3?'Schwarzwild':'Sonstiges Wild'}${i===9?'':gavg(i===0?'Rehwild':'Schwarzwild')}</h3><div class="row hd"><span></span><span style="text-align:center">Ist</span>${i===9?'':'<span style="text-align:center">Soll</span><span style="text-align:right">Diff</span>'}</div>`}
+    const n=ist(c),s=S.soll[k],has=s!==undefined&&s!==null&&s!=='',d=has?n-s:null;
+    
+    const ki=cs=>{const t=info(cs);return t?' · '+t:''};
+    const sub=k==='kitz'?`<small>männl. ${ist(['kitz_m'])}${ki(['kitz_m'])}</small><small>weibl. ${ist(['kitz_w'])}${ki(['kitz_w'])}</small>`:(info(c)?`<small>${info(c)}</small>`:'');
+    h+=`<div class="row"><div>${l}${sub}</div><div class="ist">${n}</div>${i>=9?'':`<input data-s="${k}" inputmode="numeric" placeholder="–" value="${has?s:''}"><div class="df ${d>0?'pos':d===0?'ok':''}">${has?(d>0?'+':'')+d:''}</div>`}</div>`;
+  });
+  const ns=+Y[Y.length-1].slice(0,4)+1,nx=ns+'-'+String(ns+1).slice(2),due=seasonOf(today())>=nx;
+  return (due?`<div class="card" style="padding:10px 12px">Ein neues Jagdjahr hat begonnen (${label(nx)}).</div>`:'')+h+'</div><button class="'+(due?'pri':'ghost')+'" id="ny" style="width:100%">Neues Jagdjahr '+label(nx)+' anlegen</button>';
+}
+function lst(){
+  const a=[...S.items].sort((x,y)=>y.d.localeCompare(x.d));
+  if(!a.length)return '<p class="empty">Noch keine Einträge. Tippe auf +.</p>';
+  return a.map(x=>`<div class="it" data-id="${esc(x.id)}"><div class="dt">${fd(x.d)}</div><div class="bd"><b>${x.n>1?x.n+'× ':''}${esc(KN[x.k])}</b><span>${esc(x.c)}${x.w?' · '+String(x.w).replace('.',',')+' kg':''}</span>${x.o?`<em>${esc(x.o)}</em>`:''}</div></div>`).join('');
+}
+
+function save(){
+  render();
+  try{localStorage.setItem(lk(cy),JSON.stringify(S))}catch(e){toast('Speichern fehlgeschlagen')}
+}
+
+let openT=0;
+function openS(id){
+  eid=id;const [mn,mx]=range(cy),t=today();$('#fd').min=mn;$('#fd').max=mx;
+  const x=id?S.items.find(i=>i.id===id):{d:t<mn?mn:t>mx?mx:t,c:'erlegt',k:'',n:1,w:null,o:''};
+  $('#sh').textContent=id?'Eintrag bearbeiten':'Neuer Eintrag';
+  $('#fd').value=x.d;$('#fc').value=x.c;$('#fk').value=x.k;$('#fn').value=x.n;
+  $('#fw').value=x.w==null?'':String(x.w).replace('.',',');$('#fo').value=x.o||'';
+  $('#del').hidden=!id;$('#del').textContent='Löschen';
+  oedit=false;drawO();
+  
+  openT=Date.now();$('#ov').hidden=false;
+}
+$('#add').onclick=()=>openS(null);
+$('#cx').onclick=()=>$('#ov').hidden=true;
+$('#orte').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e){oedit=!oedit;drawO();return}const o=b.dataset.o;if(o===undefined)return;if(oedit){O=O.filter(z=>z!==o);saveO();drawO()}else $('#fo').value=o};
+$('#ov').onclick=e=>{if(e.target.id==='ov')$('#ov').hidden=true};
+function doSave(){
+  if($('#ov').hidden||Date.now()-openT<700)return;
+  if(!$('#fk').value){toast('Bitte Wildart wählen');return}
+  try{
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  const d=$('#fd').value||today(),[mn,mx]=range(cy);
+  if(d<mn||d>mx){toast('Datum gehört nicht zum Jagdjahr '+label(cy)+' (1.4.–31.3.)');return}
+  const w=parseFloat($('#fw').value.replace(',','.'));
+  const x={id:eid||uid(),d,c:$('#fc').value,k:$('#fk').value,n:Math.max(1,parseInt($('#fn').value)||1),w:isNaN(w)?null:w,o:$('#fo').value.trim()};
+  if(x.o&&x.o.length<=30&&!O.includes(x.o)){O.push(x.o);saveO()}
+  if(eid)S.items[S.items.findIndex(i=>i.id===eid)]=x;else S.items.push(x);
+  $('#ov').hidden=true;save();
+  }catch(e){toast('Fehler: '+((e&&e.message)||e))}
+}
+$('#ok').addEventListener('pointerdown',e=>{e.preventDefault();doSave()});
+$('#ok').addEventListener('click',doSave);
+$('#del').onclick=()=>{
+  if($('#del').textContent==='Löschen'){$('#del').textContent='Wirklich löschen?';return}
+  S.items=S.items.filter(i=>i.id!==eid);$('#ov').hidden=true;save();
+};
+document.querySelector('.tabs').onclick=e=>{if(e.target.dataset.t){tab=e.target.dataset.t;render()}};
+$('#main').onclick=e=>{const b=e.target.closest('#ny');if(b){if(b.dataset.c)newY();else{b.dataset.c=1;b.textContent='Wirklich anlegen? Nochmal tippen'}return}const it=e.target.closest('.it');if(it)openS(it.dataset.id)};
+$('#main').onchange=e=>{
+  const k=e.target.dataset.s;if(!k)return;const v=e.target.value.trim();
+  if(v===''||isNaN(+v))delete S.soll[k];else S.soll[k]=+v;save();
+};
+
+$('#exp').onclick=async()=>{
+  const q=v=>{v=String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const H=['Datum','Todesursache','Gewicht',...K.map(a=>a[1]),'Bemerkung'];
+  const rows=[...S.items].sort((a,b)=>a.d.localeCompare(b.d)).map(x=>[fd(x.d),x.c,x.w==null?'':String(x.w).replace('.',','),...K.map(a=>a[0]===x.k?x.n:''),x.o]);
+  const csv='\ufeff'+[H,...rows].map(r=>r.map(q).join(';')).join('\r\n');
+  try{await saveFile('Streckenliste-'+cy+'.csv',csv,'text/csv')}
+  catch(e){if(!e||e.name!=='AbortError')toast('Export nicht möglich')}
+};
+
+let BD=null,lastB='',busy=false;
+async function saveFile(name,text,type){
+  const f=new File([text],name,{type});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+}
+const isD=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s);
+function bInfo(){$('#bi').textContent='Sichert alle Jagdjahre und die Ortsliste in eine Datei. '+(lastB?'Letzte Sicherung: '+fd(lastB)+'.':'Noch keine Sicherung erstellt.')}
+async function put(id,v){if(col)await col.doc(id).set(v);else localStorage.setItem(id==='strecke-2026-27'?'strecke-26-27':id,JSON.stringify(id==='strecke-index'?v.years:id==='strecke-orte'?v.list:v))}
+const cur=y=>y===cy?Promise.resolve(norm(S)):ld(y);
+$('#bs').onclick=async()=>{
+  if(busy)return;busy=true;
+  try{
+    const jahre={};for(const y of Y)jahre[y]=await cur(y);
+    await saveFile('Streckenliste-Sicherung-'+today()+'.json',JSON.stringify({typ:'streckenliste-sicherung',version:1,erstellt:today(),jahre,orte:O},null,1),'application/json');
+    lastB=today();bInfo();toast('Sicherung erstellt');
+    try{await put('strecke-sicherung',{am:lastB})}catch(e){}
+  }catch(e){toast(e&&e.name==='AbortError'?'Sicherung abgebrochen':'Sicherung nicht möglich')}
+  busy=false;
+};
+$('#br').onclick=()=>{$('#bf').value='';$('#bf').click()};
+function readB(t){
+  const b=JSON.parse(t);
+  if(!b||b.typ!=='streckenliste-sicherung'||!b.jahre)throw 0;
+  const jahre={};
+  for(const [y,v] of Object.entries(b.jahre)){
+    if(!/^\d{4}-\d{2}$/.test(y)||!v||!Array.isArray(v.items))throw 0;
+    v.items.forEach(x=>{if(!x||typeof x.id!=='string'||!isD(x.d)||!KN[x.k])throw 0});
+    jahre[y]=norm(v);
+  }
+  if(!Object.keys(jahre).length)throw 0;
+  return {jahre,erstellt:isD(b.erstellt)?b.erstellt:'',orte:Array.isArray(b.orte)?b.orte.filter(o=>typeof o==='string'):[]};
+}
+$('#bf').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{BD=readB(await f.text())}catch(err){toast('Das ist keine gültige Sicherungsdatei');return}
+  try{
+    let h='<p style="margin:0 0 8px">Sicherung'+(BD.erstellt?' vom '+fd(BD.erstellt):'')+'</p>',miss=0;
+    for(const y of Object.keys(BD.jahre).sort()){
+      const a=await cur(y),ids=new Set(a.items.map(i=>i.id)),b=BD.jahre[y].items,m=b.filter(i=>!ids.has(i.id)).length;miss+=m;
+      h+=`<p style="margin:4px 0"><b>${label(y)}:</b> ${b.length} Einträge in der Datei (${m} davon nicht in der App), ${a.items.length} in der App</p>`;
+    }
+    h+='<p style="color:var(--mut);font-size:14px">„Ergänzen“ lässt alles stehen, was in der App ist, holt aber auch Einträge zurück, die du absichtlich gelöscht hast. „Alles setzen“ ersetzt die genannten Jagdjahre und die Ortsliste: Was du seit der Sicherung eingetragen oder geändert hast, geht dabei verloren.</p>';
+    $('#bt').innerHTML=h;$('#bm').disabled=!miss;$('#bm').style.opacity=miss?1:.45;
+    delete $('#bx').dataset.c;$('#bx').textContent='Alles auf Stand der Sicherung setzen';
+    $('#bo').hidden=false;
+  }catch(err){toast('Laden fehlgeschlagen')}
+};
+$('#bc').onclick=()=>$('#bo').hidden=true;
+async function restore(all){
+  if(busy||!BD)return;busy=true;clearTimeout(tmr);
+  try{
+    let n=0;
+    for(const [y,b] of Object.entries(BD.jahre)){
+      let v=norm(b);
+      if(!all){
+        const a=await cur(y),ids=new Set(a.items.map(i=>i.id)),m=v.items.filter(i=>!ids.has(i.id));
+        n+=m.length;v={items:[...a.items,...m],soll:{...v.soll,...a.soll}};
+      }
+      await put(dk(y),v);if(y===cy)S=norm(v);
+    }
+    const ny=[...new Set([...Y,...Object.keys(BD.jahre)])].sort();
+    if(ny.length!==Y.length){await put('strecke-index',{years:ny});Y=ny}
+    if(BD.orte.length&&(all||!O.length)){O=[...BD.orte];await put('strecke-orte',{list:O})}
+    $('#bo').hidden=true;render();toast(all?'Stand der Sicherung wiederhergestellt':n+' Einträge ergänzt');
+  }catch(e){render();toast('Wiederherstellen fehlgeschlagen')}
+  busy=false;
+}
+$('#bm').onclick=()=>restore(false);
+$('#bx').onclick=()=>{const b=$('#bx');if(b.dataset.c)restore(true);else{b.dataset.c=1;b.textContent='Wirklich ersetzen? Nochmal tippen'}};
+
+async function init(){
+  render();
+  $('#hint').hidden=!(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone);
+  if(mode==='local'){try{const y=JSON.parse(localStorage.getItem('strecke-index'));if(Array.isArray(y)&&y.length)Y=y}catch(e){}}
+  if(mode==='local'){try{const o=JSON.parse(localStorage.getItem('strecke-orte'));if(Array.isArray(o))O=o}catch(e){}}
+  if(mode==='local'){try{const s=JSON.parse(localStorage.getItem('strecke-sicherung'));if(s&&isD(s.am))lastB=s.am}catch(e){}}
+  bInfo();
+  Y.sort();const t0=seasonOf(today());cy=Y.includes(t0)?t0:Y[Y.length-1];
+  try{S=await ld(cy)}catch(e){S=norm();col=null;mode='local';toast('Laden fehlgeschlagen – nur lokal')}
+  render();
+}
+init();
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
