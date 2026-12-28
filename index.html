@@ -82,9 +82,9 @@ button.pri{background:var(--ac);color:var(--acx);border-color:var(--ac)}
 </div></div>
 <script>
 const $=s=>document.querySelector(s);
-const K=[['bock','Böcke','Rehwild'],['geiss','Geißen','Rehwild'],['kitz_m','Kitze männlich','Rehwild'],['kitz_w','Kitze weiblich','Rehwild'],['keiler','Keiler','Schwarzwild'],['ueb_m','Überläufer männlich','Schwarzwild'],['fri_m','Frischlinge männlich','Schwarzwild'],['bache','Bachen','Schwarzwild'],['ueb_w','Überläufer weiblich','Schwarzwild'],['fri_w','Frischlinge weiblich','Schwarzwild'],['fuchs','Fuchs','Sonstiges Wild'],['dachs','Dachs','Sonstiges Wild'],['gans','Enten / Gänse','Sonstiges Wild'],['waschbaer','Waschbär','Sonstiges Wild']];
+const K=[['bock','Böcke','Rehwild'],['geiss','Geißen','Rehwild'],['kitz_m','Kitze männlich','Rehwild'],['kitz_w','Kitze weiblich','Rehwild'],['keiler','Keiler','Schwarzwild'],['ueb_m','Überläufer männlich','Schwarzwild'],['fri_m','Frischlinge männlich','Schwarzwild'],['bache','Bachen','Schwarzwild'],['ueb_w','Überläufer weiblich','Schwarzwild'],['fri_w','Frischlinge weiblich','Schwarzwild'],['fuchs','Fuchs','Sonstiges Wild'],['dachs','Dachs','Sonstiges Wild'],['gans','Enten / Gänse','Sonstiges Wild'],['waschbaer','Waschbär','Sonstiges Wild'],['marder','Marder','Sonstiges Wild']];
 const KN=Object.fromEntries(K.map(a=>[a[0],a[1]]));
-const R=[['bock','Böcke',['bock']],['geiss','Geißen',['geiss']],['kitz','Kitze',['kitz_m','kitz_w']],['keiler','Keiler',['keiler']],['ueb_m','Überläufer männl.',['ueb_m']],['fri_m','Frischlinge männl.',['fri_m']],['bache','Bachen',['bache']],['ueb_w','Überläufer weibl.',['ueb_w']],['fri_w','Frischlinge weibl.',['fri_w']],['fuchs','Fuchs',['fuchs']],['dachs','Dachs',['dachs']],['gans','Enten / Gänse',['gans']],['waschbaer','Waschbär',['waschbaer']]];
+const R=[['bock','Böcke',['bock']],['geiss','Geißen',['geiss']],['kitz','Kitze',['kitz_m','kitz_w']],['keiler','Keiler',['keiler']],['ueb_m','Überläufer männl.',['ueb_m']],['fri_m','Frischlinge männl.',['fri_m']],['bache','Bachen',['bache']],['ueb_w','Überläufer weibl.',['ueb_w']],['fri_w','Frischlinge weibl.',['fri_w']],['fuchs','Fuchs',['fuchs']],['dachs','Dachs',['dachs']],['gans','Enten / Gänse',['gans']],['waschbaer','Waschbär',['waschbaer']],['marder','Marder',['marder']]];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fd=d=>d.split('-').reverse().join('.');
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
@@ -122,7 +122,7 @@ function ist(c){return S.items.filter(x=>c.includes(x.k)).reduce((a,x)=>a+(+x.n|
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;setTimeout(()=>e.hidden=true,2500)}
 
 function render(){
-  const W=S.items.filter(x=>!['fuchs','dachs','gans','waschbaer'].includes(x.k)),tot=W.reduce((a,x)=>a+(+x.n||1),0),er=W.filter(x=>x.c==='erlegt').reduce((a,x)=>a+(+x.n||1),0);
+  const W=S.items.filter(x=>!['fuchs','dachs','gans','waschbaer','marder'].includes(x.k)),tot=W.reduce((a,x)=>a+(+x.n||1),0),er=W.filter(x=>x.c==='erlegt').reduce((a,x)=>a+(+x.n||1),0);
   $('#tot').textContent=`Gesamt ${tot} · erlegt ${er} · Fallwild/Unfall ${tot-er}`;
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
   $('#sj').innerHTML=Y.map(y=>`<option value="${y}"${y===cy?' selected':''}>${label(y)}</option>`).join('');
